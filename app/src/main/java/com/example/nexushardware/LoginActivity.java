@@ -1,5 +1,6 @@
 package com.example.nexushardware;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -85,11 +86,9 @@ public class LoginActivity extends AppCompatActivity {
         tvGoToRegister.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Toast.makeText(
-                        LoginActivity.this,
-                        "Register screen coming next (" + selectedRole + ")",
-                        Toast.LENGTH_SHORT
-                ).show();
+                Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
+                intent.putExtra(MainActivity.EXTRA_SELECTED_ROLE, selectedRole);
+                startActivity(intent);
             }
         });
     }
