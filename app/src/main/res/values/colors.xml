@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="nexus_bg">#080D1A</color>
+    <color name="nexus_surface">#121A2F</color>
+    <color name="nexus_border">#253252</color>
+    <color name="nexus_purple">#8B5CF6</color>
+    <color name="nexus_purple_light">#A78BFA</color>
+    <color name="nexus_text_primary">#FFFFFF</color>
+    <color name="nexus_text_secondary">#9AA5BE</color>
 </resources>
