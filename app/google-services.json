@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "246348939406",
+    "project_id": "nexushardware-400b2",
+    "storage_bucket": "nexushardware-400b2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:246348939406:android:b9348f342b22fa35a389df",
+        "android_client_info": {
+          "package_name": "com.example.nexushardware"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1um7gmkW_69SYzrIsHV-V6-NXkfNc4BU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
