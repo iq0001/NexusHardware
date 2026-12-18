@@ -2,136 +2,218 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B1120"
+    android:background="#060916"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="20dp"
+        android:paddingTop="48dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="28dp">
 
-        <Button
+        <TextView
             android:id="@+id/btnBackFromEditProduct"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:backgroundTint="#1E293B"
-            android:text="← Back"
-            android:textColor="#FFFFFF" />
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="44dp"
+            android:paddingEnd="12dp"
+            android:text="&lt; Nexus Hardware"
+            android:textColor="#94A3B8"
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/tvEditProductHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Edit Hardware Listing"
+            android:layout_marginTop="12dp"
+            android:text="Edit Product"
             android:textColor="#FFFFFF"
-            android:textSize="24sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvEditProductSubheader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Update your hardware listing details."
+            android:textColor="#94A3B8"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/llEditImagePlaceholderBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="#11172A"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/tvEditImagePrompt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hardware listing preview"
+                android:textColor="#A78BFA"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvEditTitleLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="Product Title"
-            android:textColor="#CBD5E1"
-            android:textSize="14sp" />
+            android:text="Product name"
+            android:textColor="#E2E8F0"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/etEditProductTitle"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="6dp"
-            android:background="#1E293B"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:background="#11172A"
+            android:hint="Enter product name"
             android:inputType="textCapWords"
-            android:paddingHorizontal="14dp"
-            android:textColor="#FFFFFF" />
+            android:paddingHorizontal="16dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#64748B"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/tvEditCategoryLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="16dp"
             android:text="Category"
-            android:textColor="#CBD5E1"
-            android:textSize="14sp" />
+            android:textColor="#E2E8F0"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/etEditProductCategory"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="6dp"
-            android:background="#1E293B"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:background="#11172A"
+            android:hint="GPU, CPU, Laptops, Accessories..."
             android:inputType="textCapWords"
-            android:paddingHorizontal="14dp"
-            android:textColor="#FFFFFF" />
-
-        <TextView
-            android:id="@+id/tvEditPriceLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="Price ($ CAD)"
-            android:textColor="#CBD5E1"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/etEditProductPrice"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="6dp"
-            android:background="#1E293B"
-            android:inputType="numberDecimal"
-            android:paddingHorizontal="14dp"
-            android:textColor="#FFFFFF" />
-
-        <TextView
-            android:id="@+id/tvEditStockLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="Stock Quantity"
-            android:textColor="#CBD5E1"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/etEditProductStock"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="6dp"
-            android:background="#1E293B"
-            android:inputType="number"
-            android:paddingHorizontal="14dp"
-            android:textColor="#FFFFFF" />
+            android:paddingHorizontal="16dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#64748B"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/tvEditDescLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="Specifications / Description"
-            android:textColor="#CBD5E1"
-            android:textSize="14sp" />
+            android:layout_marginTop="16dp"
+            android:text="Description"
+            android:textColor="#E2E8F0"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/etEditProductDescription"
             android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:layout_marginTop="6dp"
-            android:background="#1E293B"
+            android:layout_height="104dp"
+            android:layout_marginTop="8dp"
+            android:background="#11172A"
             android:gravity="top|start"
+            android:hint="Enter a clear product description"
             android:inputType="textMultiLine"
-            android:padding="14dp"
-            android:textColor="#FFFFFF" />
+            android:padding="16dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#64748B"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvEditPriceLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Price ($)"
+                    android:textColor="#E2E8F0"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etEditProductPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="8dp"
+                    android:background="#11172A"
+                    android:hint="0.00"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#64748B"
+                    android:textSize="15sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvEditStockLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Stock"
+                    android:textColor="#E2E8F0"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etEditProductStock"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="8dp"
+                    android:background="#11172A"
+                    android:hint="0"
+                    android:inputType="number"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#64748B"
+                    android:textSize="15sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnUpdateProduct"
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="24dp"
-            android:backgroundTint="#7C3AED"
-            android:text="Save Changes"
+            android:backgroundTint="#8B5CF6"
+            android:text="Save changes"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />

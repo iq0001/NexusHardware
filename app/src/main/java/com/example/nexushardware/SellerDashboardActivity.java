@@ -3,6 +3,7 @@ package com.example.nexushardware;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,15 +19,22 @@ import com.google.firebase.database.ValueEventListener;
 
 public class SellerDashboardActivity extends AppCompatActivity {
 
+    private TextView btnBackFromSellerDashboard;
     private TextView tvSellerDashboardTitle;
-    private Button btnSellerLogout;
     private TextView tvSellerWelcome;
-    private TextView tvSellerStatsLabel;
+    private LinearLayout llStatTotalProducts;
     private TextView tvSellerActiveListingsCount;
+    private TextView tvSellerTotalProductsLabel;
+    private LinearLayout llStatTotalOrders;
     private TextView tvSellerTotalStockCount;
-    private Button btnDashboardAddProduct;
-    private Button btnDashboardMyProducts;
-    private Button btnDashboardPreviewStore;
+    private TextView tvSellerStockLabel;
+    private LinearLayout llNavAddProduct;
+    private TextView tvCardAddTitle;
+    private TextView tvCardAddSubtitle;
+    private LinearLayout llNavInventory;
+    private TextView tvCardInventoryTitle;
+    private TextView tvCardInventorySubtitle;
+    private Button btnSellerLogout;
 
     private FirebaseAuth mAuth;
     private DatabaseReference usersRef;
@@ -37,28 +45,35 @@ public class SellerDashboardActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_seller_dashboard);
 
+        btnBackFromSellerDashboard = findViewById(R.id.btnBackFromSellerDashboard);
         tvSellerDashboardTitle = findViewById(R.id.tvSellerDashboardTitle);
-        btnSellerLogout = findViewById(R.id.btnSellerLogout);
         tvSellerWelcome = findViewById(R.id.tvSellerWelcome);
-        tvSellerStatsLabel = findViewById(R.id.tvSellerStatsLabel);
+        llStatTotalProducts = findViewById(R.id.llStatTotalProducts);
         tvSellerActiveListingsCount = findViewById(R.id.tvSellerActiveListingsCount);
+        tvSellerTotalProductsLabel = findViewById(R.id.tvSellerTotalProductsLabel);
+        llStatTotalOrders = findViewById(R.id.llStatTotalOrders);
         tvSellerTotalStockCount = findViewById(R.id.tvSellerTotalStockCount);
-        btnDashboardAddProduct = findViewById(R.id.btnDashboardAddProduct);
-        btnDashboardMyProducts = findViewById(R.id.btnDashboardMyProducts);
-        btnDashboardPreviewStore = findViewById(R.id.btnDashboardPreviewStore);
+        tvSellerStockLabel = findViewById(R.id.tvSellerStockLabel);
+        llNavAddProduct = findViewById(R.id.llNavAddProduct);
+        tvCardAddTitle = findViewById(R.id.tvCardAddTitle);
+        tvCardAddSubtitle = findViewById(R.id.tvCardAddSubtitle);
+        llNavInventory = findViewById(R.id.llNavInventory);
+        tvCardInventoryTitle = findViewById(R.id.tvCardInventoryTitle);
+        tvCardInventorySubtitle = findViewById(R.id.tvCardInventorySubtitle);
+        btnSellerLogout = findViewById(R.id.btnSellerLogout);
 
         mAuth = FirebaseAuth.getInstance();
-        usersRef = FirebaseDatabase.getInstance().getReference("users");
-        productsRef = FirebaseDatabase.getInstance().getReference("products");
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://nexushardware-400b2-default-rtdb.firebaseio.com");
+        usersRef = database.getReference("users");
+        productsRef = database.getReference("products");
 
-        btnDashboardAddProduct.setOnClickListener(v ->
+        btnBackFromSellerDashboard.setOnClickListener(v -> finish());
+
+        llNavAddProduct.setOnClickListener(v ->
                 startActivity(new Intent(SellerDashboardActivity.this, AddProductActivity.class)));
 
-        btnDashboardMyProducts.setOnClickListener(v ->
+        llNavInventory.setOnClickListener(v ->
                 startActivity(new Intent(SellerDashboardActivity.this, MyProductsActivity.class)));
-
-        btnDashboardPreviewStore.setOnClickListener(v ->
-                startActivity(new Intent(SellerDashboardActivity.this, HomeActivity.class)));
 
         btnSellerLogout.setOnClickListener(v -> {
             mAuth.signOut();
@@ -77,13 +92,15 @@ public class SellerDashboardActivity extends AppCompatActivity {
 
     private void loadSellerStats() {
         FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser == null) return;
+        if (currentUser == null) {
+            return;
+        }
 
         String uid = currentUser.getUid();
 
         usersRef.child(uid).child("fullName").get().addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult().getValue() != null) {
-                tvSellerWelcome.setText("Welcome back, " + task.getResult().getValue());
+                tvSellerWelcome.setText("Hello, " + task.getResult().getValue());
             }
         });
 
@@ -102,8 +119,8 @@ public class SellerDashboardActivity extends AppCompatActivity {
                     }
                 }
 
-                tvSellerActiveListingsCount.setText("Active Listings: " + listingsCount);
-                tvSellerTotalStockCount.setText("Total Units in Stock: " + totalStock);
+                tvSellerActiveListingsCount.setText(String.valueOf(listingsCount));
+                tvSellerTotalStockCount.setText(String.valueOf(totalStock));
             }
 
             @Override

@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -16,18 +17,21 @@ import com.google.firebase.database.FirebaseDatabase;
 
 public class AddProductActivity extends AppCompatActivity {
 
-    private Button btnBackFromAddProduct;
+    private TextView btnBackFromAddProduct;
     private TextView tvAddProductHeader;
+    private TextView tvAddProductSubheader;
+    private LinearLayout llImagePlaceholderBox;
+    private TextView tvUploadImagePrompt;
     private TextView tvProductTitleLabel;
     private EditText etProductTitle;
     private TextView tvProductCategoryLabel;
     private EditText etProductCategory;
+    private TextView tvProductDescLabel;
+    private EditText etProductDescription;
     private TextView tvProductPriceLabel;
     private EditText etProductPrice;
     private TextView tvProductStockLabel;
     private EditText etProductStock;
-    private TextView tvProductDescLabel;
-    private EditText etProductDescription;
     private Button btnSaveProduct;
 
     private FirebaseAuth mAuth;
@@ -41,21 +45,25 @@ public class AddProductActivity extends AppCompatActivity {
 
         btnBackFromAddProduct = findViewById(R.id.btnBackFromAddProduct);
         tvAddProductHeader = findViewById(R.id.tvAddProductHeader);
+        tvAddProductSubheader = findViewById(R.id.tvAddProductSubheader);
+        llImagePlaceholderBox = findViewById(R.id.llImagePlaceholderBox);
+        tvUploadImagePrompt = findViewById(R.id.tvUploadImagePrompt);
         tvProductTitleLabel = findViewById(R.id.tvProductTitleLabel);
         etProductTitle = findViewById(R.id.etProductTitle);
         tvProductCategoryLabel = findViewById(R.id.tvProductCategoryLabel);
         etProductCategory = findViewById(R.id.etProductCategory);
+        tvProductDescLabel = findViewById(R.id.tvProductDescLabel);
+        etProductDescription = findViewById(R.id.etProductDescription);
         tvProductPriceLabel = findViewById(R.id.tvProductPriceLabel);
         etProductPrice = findViewById(R.id.etProductPrice);
         tvProductStockLabel = findViewById(R.id.tvProductStockLabel);
         etProductStock = findViewById(R.id.etProductStock);
-        tvProductDescLabel = findViewById(R.id.tvProductDescLabel);
-        etProductDescription = findViewById(R.id.etProductDescription);
         btnSaveProduct = findViewById(R.id.btnSaveProduct);
 
         mAuth = FirebaseAuth.getInstance();
-        productsRef = FirebaseDatabase.getInstance().getReference("products");
-        usersRef = FirebaseDatabase.getInstance().getReference("users");
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://nexushardware-400b2-default-rtdb.firebaseio.com");
+        productsRef = database.getReference("products");
+        usersRef = database.getReference("users");
 
         btnBackFromAddProduct.setOnClickListener(v -> finish());
         btnSaveProduct.setOnClickListener(v -> saveProduct());
@@ -64,28 +72,33 @@ public class AddProductActivity extends AppCompatActivity {
     private void saveProduct() {
         String title = etProductTitle.getText().toString().trim();
         String category = etProductCategory.getText().toString().trim();
+        String description = etProductDescription.getText().toString().trim();
         String priceStr = etProductPrice.getText().toString().trim();
         String stockStr = etProductStock.getText().toString().trim();
-        String description = etProductDescription.getText().toString().trim();
 
         if (TextUtils.isEmpty(title)) {
-            etProductTitle.setError("Enter product title");
+            etProductTitle.setError("Enter product name");
+            etProductTitle.requestFocus();
             return;
         }
         if (TextUtils.isEmpty(category)) {
             etProductCategory.setError("Enter category");
-            return;
-        }
-        if (TextUtils.isEmpty(priceStr)) {
-            etProductPrice.setError("Enter price");
-            return;
-        }
-        if (TextUtils.isEmpty(stockStr)) {
-            etProductStock.setError("Enter stock quantity");
+            etProductCategory.requestFocus();
             return;
         }
         if (TextUtils.isEmpty(description)) {
             etProductDescription.setError("Enter description");
+            etProductDescription.requestFocus();
+            return;
+        }
+        if (TextUtils.isEmpty(priceStr)) {
+            etProductPrice.setError("Enter price");
+            etProductPrice.requestFocus();
+            return;
+        }
+        if (TextUtils.isEmpty(stockStr)) {
+            etProductStock.setError("Enter stock");
+            etProductStock.requestFocus();
             return;
         }
 
@@ -106,21 +119,21 @@ public class AddProductActivity extends AppCompatActivity {
 
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser == null) {
-            Toast.makeText(this, "Session expired. Please log in again.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please sign in again", Toast.LENGTH_SHORT).show();
             return;
         }
 
         String sellerId = currentUser.getUid();
         String productId = productsRef.push().getKey();
         if (productId == null) {
-            Toast.makeText(this, "Failed to generate product ID", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Could not generate product ID", Toast.LENGTH_SHORT).show();
             return;
         }
 
         btnSaveProduct.setEnabled(false);
 
         usersRef.child(sellerId).child("fullName").get().addOnCompleteListener(task -> {
-            String sellerName = "Verified Seller";
+            String sellerName = "Seller";
             if (task.isSuccessful() && task.getResult().getValue() != null) {
                 sellerName = String.valueOf(task.getResult().getValue());
             }
@@ -139,10 +152,11 @@ public class AddProductActivity extends AppCompatActivity {
             productsRef.child(productId).setValue(product).addOnCompleteListener(saveTask -> {
                 btnSaveProduct.setEnabled(true);
                 if (saveTask.isSuccessful()) {
-                    Toast.makeText(this, "Product listed successfully!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Product published!", Toast.LENGTH_SHORT).show();
                     finish();
                 } else {
-                    Toast.makeText(this, "Error saving product", Toast.LENGTH_SHORT).show();
+                    String err = saveTask.getException() != null ? saveTask.getException().getMessage() : "Save failed";
+                    Toast.makeText(this, err, Toast.LENGTH_LONG).show();
                 }
             });
         });

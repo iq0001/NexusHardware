@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,18 +18,21 @@ import java.util.Map;
 
 public class EditProductActivity extends AppCompatActivity {
 
-    private Button btnBackFromEditProduct;
+    private TextView btnBackFromEditProduct;
     private TextView tvEditProductHeader;
+    private TextView tvEditProductSubheader;
+    private LinearLayout llEditImagePlaceholderBox;
+    private TextView tvEditImagePrompt;
     private TextView tvEditTitleLabel;
     private EditText etEditProductTitle;
     private TextView tvEditCategoryLabel;
     private EditText etEditProductCategory;
+    private TextView tvEditDescLabel;
+    private EditText etEditProductDescription;
     private TextView tvEditPriceLabel;
     private EditText etEditProductPrice;
     private TextView tvEditStockLabel;
     private EditText etEditProductStock;
-    private TextView tvEditDescLabel;
-    private EditText etEditProductDescription;
     private Button btnUpdateProduct;
 
     private DatabaseReference productRef;
@@ -41,26 +45,30 @@ public class EditProductActivity extends AppCompatActivity {
 
         btnBackFromEditProduct = findViewById(R.id.btnBackFromEditProduct);
         tvEditProductHeader = findViewById(R.id.tvEditProductHeader);
+        tvEditProductSubheader = findViewById(R.id.tvEditProductSubheader);
+        llEditImagePlaceholderBox = findViewById(R.id.llEditImagePlaceholderBox);
+        tvEditImagePrompt = findViewById(R.id.tvEditImagePrompt);
         tvEditTitleLabel = findViewById(R.id.tvEditTitleLabel);
         etEditProductTitle = findViewById(R.id.etEditProductTitle);
         tvEditCategoryLabel = findViewById(R.id.tvEditCategoryLabel);
         etEditProductCategory = findViewById(R.id.etEditProductCategory);
+        tvEditDescLabel = findViewById(R.id.tvEditDescLabel);
+        etEditProductDescription = findViewById(R.id.etEditProductDescription);
         tvEditPriceLabel = findViewById(R.id.tvEditPriceLabel);
         etEditProductPrice = findViewById(R.id.etEditProductPrice);
         tvEditStockLabel = findViewById(R.id.tvEditStockLabel);
         etEditProductStock = findViewById(R.id.etEditProductStock);
-        tvEditDescLabel = findViewById(R.id.tvEditDescLabel);
-        etEditProductDescription = findViewById(R.id.etEditProductDescription);
         btnUpdateProduct = findViewById(R.id.btnUpdateProduct);
 
         productId = getIntent().getStringExtra("productId");
-        if (productId == null) {
+        if (productId == null || productId.isEmpty()) {
             Toast.makeText(this, "Missing product ID", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
-        productRef = FirebaseDatabase.getInstance().getReference("products").child(productId);
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://nexushardware-400b2-default-rtdb.firebaseio.com");
+        productRef = database.getReference("products").child(productId);
 
         btnBackFromEditProduct.setOnClickListener(v -> finish());
         btnUpdateProduct.setOnClickListener(v -> updateProduct());
@@ -75,12 +83,13 @@ public class EditProductActivity extends AppCompatActivity {
                 if (product != null) {
                     etEditProductTitle.setText(product.getTitle());
                     etEditProductCategory.setText(product.getCategory());
+                    etEditProductDescription.setText(product.getDescription());
                     etEditProductPrice.setText(String.valueOf(product.getPrice()));
                     etEditProductStock.setText(String.valueOf(product.getStock()));
-                    etEditProductDescription.setText(product.getDescription());
                 }
             } else {
-                Toast.makeText(this, "Could not load product details", Toast.LENGTH_SHORT).show();
+                String err = task.getException() != null ? task.getException().getMessage() : "Could not load product";
+                Toast.makeText(this, err, Toast.LENGTH_LONG).show();
                 finish();
             }
         });
@@ -89,28 +98,33 @@ public class EditProductActivity extends AppCompatActivity {
     private void updateProduct() {
         String title = etEditProductTitle.getText().toString().trim();
         String category = etEditProductCategory.getText().toString().trim();
+        String description = etEditProductDescription.getText().toString().trim();
         String priceStr = etEditProductPrice.getText().toString().trim();
         String stockStr = etEditProductStock.getText().toString().trim();
-        String description = etEditProductDescription.getText().toString().trim();
 
         if (TextUtils.isEmpty(title)) {
-            etEditProductTitle.setError("Enter product title");
+            etEditProductTitle.setError("Enter product name");
+            etEditProductTitle.requestFocus();
             return;
         }
         if (TextUtils.isEmpty(category)) {
             etEditProductCategory.setError("Enter category");
-            return;
-        }
-        if (TextUtils.isEmpty(priceStr)) {
-            etEditProductPrice.setError("Enter price");
-            return;
-        }
-        if (TextUtils.isEmpty(stockStr)) {
-            etEditProductStock.setError("Enter stock quantity");
+            etEditProductCategory.requestFocus();
             return;
         }
         if (TextUtils.isEmpty(description)) {
             etEditProductDescription.setError("Enter description");
+            etEditProductDescription.requestFocus();
+            return;
+        }
+        if (TextUtils.isEmpty(priceStr)) {
+            etEditProductPrice.setError("Enter price");
+            etEditProductPrice.requestFocus();
+            return;
+        }
+        if (TextUtils.isEmpty(stockStr)) {
+            etEditProductStock.setError("Enter stock");
+            etEditProductStock.requestFocus();
             return;
         }
 
@@ -134,17 +148,18 @@ public class EditProductActivity extends AppCompatActivity {
         Map<String, Object> updates = new HashMap<>();
         updates.put("title", title);
         updates.put("category", category);
+        updates.put("description", description);
         updates.put("price", price);
         updates.put("stock", stock);
-        updates.put("description", description);
 
         productRef.updateChildren(updates).addOnCompleteListener(task -> {
             btnUpdateProduct.setEnabled(true);
             if (task.isSuccessful()) {
-                Toast.makeText(this, "Listing updated!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Changes saved!", Toast.LENGTH_SHORT).show();
                 finish();
             } else {
-                Toast.makeText(this, "Failed to update listing", Toast.LENGTH_SHORT).show();
+                String err = task.getException() != null ? task.getException().getMessage() : "Update failed";
+                Toast.makeText(this, err, Toast.LENGTH_LONG).show();
             }
         });
     }
