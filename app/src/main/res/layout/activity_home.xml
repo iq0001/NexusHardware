@@ -27,24 +27,50 @@
             android:textColor="#94A3B8"
             android:textSize="13sp" />
 
-        <TextView
-            android:id="@+id/tvBuyerHomeTitle"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Buyer Home"
-            android:textColor="#FFFFFF"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvBuyerWelcomeSubtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Browse hardware listings"
-            android:textColor="#94A3B8"
-            android:textSize="14sp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvHomeTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hardware Store"
+                    android:textColor="#FFFFFF"
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvHomeSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Browse live listings and add to cart"
+                    android:textColor="#94A3B8"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnHomeSignOut"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:backgroundTint="#11172A"
+                android:text="Sign out"
+                android:textAllCaps="false"
+                android:textColor="#E2E8F0"
+                android:textSize="13sp" />
+
+        </LinearLayout>
 
         <EditText
             android:id="@+id/etSearchProducts"
@@ -52,28 +78,26 @@
             android:layout_height="50dp"
             android:layout_marginTop="16dp"
             android:background="#11172A"
-            android:hint="Search products"
+            android:hint="Search GPUs, CPUs, peripherals..."
             android:inputType="text"
             android:paddingHorizontal="16dp"
             android:textColor="#FFFFFF"
             android:textColorHint="#64748B"
-            android:textSize="15sp" />
+            android:textSize="14sp" />
 
         <LinearLayout
             android:id="@+id/llCategoryRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnCatAll"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:backgroundTint="#8B5CF6"
-                android:paddingHorizontal="6dp"
                 android:text="All"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
@@ -83,67 +107,67 @@
                 android:id="@+id/btnCatGpu"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_marginHorizontal="4dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:backgroundTint="#11172A"
-                android:paddingHorizontal="6dp"
                 android:text="GPU"
                 android:textAllCaps="false"
-                android:textColor="#E2E8F0"
+                android:textColor="#CBD5E1"
                 android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnCatCpu"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_marginHorizontal="4dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:backgroundTint="#11172A"
-                android:paddingHorizontal="6dp"
                 android:text="CPU"
                 android:textAllCaps="false"
-                android:textColor="#E2E8F0"
+                android:textColor="#CBD5E1"
                 android:textSize="12sp" />
 
             <Button
-                android:id="@+id/btnCatLaptops"
+                android:id="@+id/btnCatGear"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:backgroundTint="#11172A"
-                android:paddingHorizontal="6dp"
-                android:text="Laptops"
+                android:text="Gear"
                 android:textAllCaps="false"
-                android:textColor="#E2E8F0"
+                android:textColor="#CBD5E1"
                 android:textSize="12sp" />
 
         </LinearLayout>
+
+        <Button
+            android:id="@+id/btnOpenCart"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="#8B5CF6"
+            android:text="View Cart (0)"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvFeaturedProductsHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Featured Products"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
+            android:text="Available Hardware"
+            android:textColor="#E2E8F0"
+            android:textSize="16sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvStoreStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Loading listings..."
-            android:textColor="#94A3B8"
-            android:textSize="13sp" />
 
         <LinearLayout
             android:id="@+id/llStoreProductsContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:orientation="vertical" />
 
     </LinearLayout>

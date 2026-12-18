@@ -1,5 +1,6 @@
 package com.example.nexushardware;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -12,8 +13,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -27,21 +30,22 @@ import java.util.Locale;
 public class HomeActivity extends AppCompatActivity {
 
     private TextView btnBackFromHome;
-    private TextView tvBuyerHomeTitle;
-    private TextView tvBuyerWelcomeSubtitle;
+    private TextView tvHomeTitle;
+    private TextView tvHomeSubtitle;
+    private Button btnHomeSignOut;
     private EditText etSearchProducts;
-    private LinearLayout llCategoryRow;
     private Button btnCatAll;
     private Button btnCatGpu;
     private Button btnCatCpu;
-    private Button btnCatLaptops;
+    private Button btnCatGear;
+    private Button btnOpenCart;
     private TextView tvFeaturedProductsHeader;
-    private TextView tvStoreStatus;
     private LinearLayout llStoreProductsContainer;
 
+    private FirebaseAuth mAuth;
     private DatabaseReference productsRef;
     private final List<Product> allProducts = new ArrayList<>();
-    private String activeCategory = "ALL";
+    private String selectedCategory = "ALL";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,32 +53,45 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
 
         btnBackFromHome = findViewById(R.id.btnBackFromHome);
-        tvBuyerHomeTitle = findViewById(R.id.tvBuyerHomeTitle);
-        tvBuyerWelcomeSubtitle = findViewById(R.id.tvBuyerWelcomeSubtitle);
+        tvHomeTitle = findViewById(R.id.tvHomeTitle);
+        tvHomeSubtitle = findViewById(R.id.tvHomeSubtitle);
+        btnHomeSignOut = findViewById(R.id.btnHomeSignOut);
         etSearchProducts = findViewById(R.id.etSearchProducts);
-        llCategoryRow = findViewById(R.id.llCategoryRow);
         btnCatAll = findViewById(R.id.btnCatAll);
         btnCatGpu = findViewById(R.id.btnCatGpu);
         btnCatCpu = findViewById(R.id.btnCatCpu);
-        btnCatLaptops = findViewById(R.id.btnCatLaptops);
+        btnCatGear = findViewById(R.id.btnCatGear);
+        btnOpenCart = findViewById(R.id.btnOpenCart);
         tvFeaturedProductsHeader = findViewById(R.id.tvFeaturedProductsHeader);
-        tvStoreStatus = findViewById(R.id.tvStoreStatus);
         llStoreProductsContainer = findViewById(R.id.llStoreProductsContainer);
 
-        FirebaseDatabase database = FirebaseDatabase.getInstance("https://nexushardware-400b2-default-rtdb.firebaseio.com");
+        mAuth = FirebaseAuth.getInstance();
+        FirebaseDatabase database = FirebaseDatabase.getInstance(
+                "https://nexushardware-400b2-default-rtdb.firebaseio.com"
+        );
         productsRef = database.getReference("products");
 
         btnBackFromHome.setOnClickListener(v -> finish());
 
-        btnCatAll.setOnClickListener(v -> selectCategory("ALL"));
-        btnCatGpu.setOnClickListener(v -> selectCategory("GPU"));
-        btnCatCpu.setOnClickListener(v -> selectCategory("CPU"));
-        btnCatLaptops.setOnClickListener(v -> selectCategory("LAPTOPS"));
+        btnHomeSignOut.setOnClickListener(v -> {
+            mAuth.signOut();
+            Intent intent = new Intent(HomeActivity.this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            finish();
+        });
+
+        btnOpenCart.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, CardActivity.class)));
+
+        btnCatAll.setOnClickListener(v -> setCategoryFilter("ALL"));
+        btnCatGpu.setOnClickListener(v -> setCategoryFilter("GPU"));
+        btnCatCpu.setOnClickListener(v -> setCategoryFilter("CPU"));
+        btnCatGear.setOnClickListener(v -> setCategoryFilter("GEAR"));
 
         etSearchProducts.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -82,38 +99,52 @@ public class HomeActivity extends AppCompatActivity {
             }
 
             @Override
-            public void afterTextChanged(Editable s) {
-            }
+            public void afterTextChanged(Editable s) { }
         });
+
+        loadProductsFromFirebase();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        loadStorefrontProducts();
+        updateCartButtonLabel();
+        loadProductsFromFirebase();
     }
 
-    private void selectCategory(String category) {
-        activeCategory = category;
-        highlightCategoryButtons();
+    private void updateCartButtonLabel() {
+        int count = 0;
+        for (CartManager.CartItem item : CartManager.getItems()) {
+            count += item.quantity;
+        }
+        btnOpenCart.setText("View Cart (" + count + ")");
+    }
+
+    private void setCategoryFilter(String category) {
+        selectedCategory = category;
+
+        int activeColor = Color.parseColor("#8B5CF6");
+        int idleColor = Color.parseColor("#11172A");
+        int activeText = Color.WHITE;
+        int idleText = Color.parseColor("#CBD5E1");
+
+        btnCatAll.setBackgroundTintList(ColorStateList.valueOf("ALL".equals(category) ? activeColor : idleColor));
+        btnCatGpu.setBackgroundTintList(ColorStateList.valueOf("GPU".equals(category) ? activeColor : idleColor));
+        btnCatCpu.setBackgroundTintList(ColorStateList.valueOf("CPU".equals(category) ? activeColor : idleColor));
+        btnCatGear.setBackgroundTintList(ColorStateList.valueOf("GEAR".equals(category) ? activeColor : idleColor));
+
+        btnCatAll.setTextColor("ALL".equals(category) ? activeText : idleText);
+        btnCatGpu.setTextColor("GPU".equals(category) ? activeText : idleText);
+        btnCatCpu.setTextColor("CPU".equals(category) ? activeText : idleText);
+        btnCatGear.setTextColor("GEAR".equals(category) ? activeText : idleText);
+
         renderFilteredProducts();
     }
 
-    private void highlightCategoryButtons() {
-        int activeBg = Color.parseColor("#8B5CF6");
-        int inactiveBg = Color.parseColor("#11172A");
-
-        btnCatAll.setBackgroundTintList(ColorStateList.valueOf("ALL".equals(activeCategory) ? activeBg : inactiveBg));
-        btnCatGpu.setBackgroundTintList(ColorStateList.valueOf("GPU".equals(activeCategory) ? activeBg : inactiveBg));
-        btnCatCpu.setBackgroundTintList(ColorStateList.valueOf("CPU".equals(activeCategory) ? activeBg : inactiveBg));
-        btnCatLaptops.setBackgroundTintList(ColorStateList.valueOf("LAPTOPS".equals(activeCategory) ? activeBg : inactiveBg));
-    }
-
-    private void loadStorefrontProducts() {
-        tvStoreStatus.setText("Loading listings...");
+    private void loadProductsFromFirebase() {
         productsRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
-            public void onDataChange(DataSnapshot snapshot) {
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
                 allProducts.clear();
                 for (DataSnapshot child : snapshot.getChildren()) {
                     Product product = child.getValue(Product.class);
@@ -128,9 +159,12 @@ public class HomeActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onCancelled(DatabaseError error) {
-                tvStoreStatus.setText("Could not load storefront items.");
-                Toast.makeText(HomeActivity.this, error.getMessage(), Toast.LENGTH_LONG).show();
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(
+                        HomeActivity.this,
+                        "Failed to load products: " + error.getMessage(),
+                        Toast.LENGTH_SHORT
+                ).show();
             }
         });
     }
@@ -141,25 +175,28 @@ public class HomeActivity extends AppCompatActivity {
         int shown = 0;
 
         for (Product product : allProducts) {
-            String cat = product.getCategory() != null ? product.getCategory().trim().toUpperCase(Locale.ROOT) : "";
-            boolean matchesCategory = "ALL".equals(activeCategory)
-                    || cat.equals(activeCategory)
-                    || cat.contains(activeCategory);
+            String title = product.getTitle() != null ? product.getTitle() : "";
+            String category = product.getCategory() != null ? product.getCategory() : "";
 
-            String title = product.getTitle() != null ? product.getTitle().toLowerCase(Locale.ROOT) : "";
-            String desc = product.getDescription() != null ? product.getDescription().toLowerCase(Locale.ROOT) : "";
-            boolean matchesSearch = query.isEmpty() || title.contains(query) || desc.contains(query) || cat.toLowerCase(Locale.ROOT).contains(query);
+            boolean matchesCategory = "ALL".equals(selectedCategory)
+                    || category.toUpperCase(Locale.ROOT).contains(selectedCategory);
+            boolean matchesQuery = query.isEmpty()
+                    || title.toLowerCase(Locale.ROOT).contains(query)
+                    || category.toLowerCase(Locale.ROOT).contains(query);
 
-            if (matchesCategory && matchesSearch) {
+            if (matchesCategory && matchesQuery) {
                 addStoreProductCard(product);
                 shown++;
             }
         }
 
         if (shown == 0) {
-            tvStoreStatus.setText("No matching hardware products found.");
-        } else {
-            tvStoreStatus.setText(shown + " product(s) available");
+            TextView emptyView = new TextView(this);
+            emptyView.setText("No hardware listings match your filter.");
+            emptyView.setTextColor(Color.parseColor("#94A3B8"));
+            emptyView.setTextSize(14f);
+            emptyView.setPadding(12, 24, 12, 24);
+            llStoreProductsContainer.addView(emptyView);
         }
     }
 
@@ -169,13 +206,13 @@ public class HomeActivity extends AppCompatActivity {
         card.setBackgroundColor(Color.parseColor("#11172A"));
         card.setClickable(true);
         card.setFocusable(true);
-        card.setPadding(36, 36, 36, 36);
+        card.setPadding(36, 32, 36, 32);
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        params.setMargins(0, 0, 0, 24);
+        params.setMargins(0, 0, 0, 20);
         card.setLayoutParams(params);
 
         TextView tvTitle = new TextView(this);
@@ -184,28 +221,32 @@ public class HomeActivity extends AppCompatActivity {
         tvTitle.setTextSize(17f);
         tvTitle.setTypeface(null, Typeface.BOLD);
 
-        TextView tvCategory = new TextView(this);
-        tvCategory.setText(product.getCategory());
-        tvCategory.setTextColor(Color.parseColor("#94A3B8"));
-        tvCategory.setTextSize(13f);
-        tvCategory.setPadding(0, 4, 0, 8);
+        TextView tvMeta = new TextView(this);
+        String cat = product.getCategory() != null ? product.getCategory() : "Hardware";
+        tvMeta.setText(String.format(Locale.CANADA, "%s  •  Stock: %d", cat, product.getStock()));
+        tvMeta.setTextColor(Color.parseColor("#94A3B8"));
+        tvMeta.setTextSize(13f);
+        tvMeta.setPadding(0, 6, 0, 8);
 
         TextView tvPrice = new TextView(this);
-        tvPrice.setText(String.format(Locale.CANADA, "$%.2f  •  Stock: %d", product.getPrice(), product.getStock()));
+        tvPrice.setText(String.format(Locale.CANADA, "$%.2f  •  Tap to add to cart", product.getPrice()));
         tvPrice.setTextColor(Color.parseColor("#A78BFA"));
         tvPrice.setTextSize(15f);
         tvPrice.setTypeface(null, Typeface.BOLD);
 
+        card.setOnClickListener(v -> {
+            CartManager.addProduct(product);
+            updateCartButtonLabel();
+            Toast.makeText(
+                    HomeActivity.this,
+                    "Added to cart: " + product.getTitle(),
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+
         card.addView(tvTitle);
-        card.addView(tvCategory);
+        card.addView(tvMeta);
         card.addView(tvPrice);
-
-        card.setOnClickListener(v -> Toast.makeText(
-                HomeActivity.this,
-                product.getTitle() + " — $" + String.format(Locale.CANADA, "%.2f", product.getPrice()),
-                Toast.LENGTH_SHORT
-        ).show());
-
         llStoreProductsContainer.addView(card);
     }
 }
